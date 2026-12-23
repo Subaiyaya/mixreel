@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>MixReel</title>
+<meta name="description" content="Free, open-source before/after tool for mixing engineers. 100% in your browser.">
+<meta name="author" content="蘇白 (Subaiyaya)">
+<meta name="theme-color" content="#191815">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MixReel: hear what the mix did">
+<meta property="og:description" content="Loudness-matched A/B, single-file client review pages, before/after videos. Free, open source, nothing is uploaded.">
+<meta property="og:image" content="./og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+</head>
+<body class="idle">
+<header class="bar">
+  <a class="logo" href="#top" aria-label="MixReel"><b>MIX</b><b>REEL</b></a>
+  <nav>
+    <a href="#review" data-i18n="navReview"></a>
+    <a href="#video" data-i18n="navVideo"></a>
+  </nav>
+  <div class="seg lang" role="group" data-i18n-label="langLabel">
+    <button type="button" data-lang="zh" lang="zh-Hant-TW">中文</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ja" lang="ja">日本語</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="headline" id="headline">
+    <h1><span class="slip s1" data-i18n="headline1"></span><span class="slip s2" data-i18n="headline2"></span></h1>
+    <p data-i18n="lead"></p>
+  </div>
+  <div class="ab" role="group" data-i18n-label="switchLabel">
+    <button type="button" class="side raw" id="sideRaw" aria-pressed="true"><b>RAW</b><span data-i18n="raw"></span></button>
+    <button type="button" class="go" id="play"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="i-play" d="M15 8 41 24 15 40Z"/><path class="i-pause" d="M12 8h9v32h-9zM27 8h9v32h-9z"/></svg><i class="spin" aria-hidden="true"></i></button>
+    <button type="button" class="side mixed" id="sideMixed" aria-pressed="false"><b>MIXED</b><span data-i18n="mixed"></span></button>
+  </div>
+</section>
+
+<section class="deck">
+  <div class="lanes">
+    <label class="lane raw"><input type="file" id="fileRaw" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.opus,.aif,.aiff"><b>RAW</b><span class="name" id="nameRaw"></span><em data-i18n="replace"></em></label>
+    <label class="lane mixed"><input type="file" id="fileMixed" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.opus,.aif,.aiff"><b>MIXED</b><span class="name" id="nameMixed"></span><em data-i18n="replace"></em></label>
+  </div>
+  <div class="tape" id="tape" role="slider" tabindex="0" data-i18n-label="position" aria-valuemin="0"><canvas id="wave"></canvas><div id="pins"></div></div>
+  <p class="time"><b id="now">00:00</b><span id="total">00:00</span></p>
+</section>
+
+<section class="bench">
+  <article class="card c-loud">
+    <div class="card-in">
+      <header><h2 data-i18n="loudness"></h2><button type="button" class="flip" id="match" role="switch" aria-checked="true" data-i18n-label="matchLabel"><i></i><span></span></button></header>
+      <svg class="scale" viewBox="0 0 300 92" aria-hidden="true">
+        <path d="M150 34 172 88H128Z" fill="#191815"/>
+        <g id="beam"><path d="M22 30 278 27v9L22 38Z" fill="#191815"/><g id="wRaw"><path d="M28-4 71-6 73 30 26 31Z" fill="#8C877A" stroke="#191815" stroke-width="2.5"/></g><g id="wMix"><path d="M228-5 273-3 274 29 226 30Z" fill="#C32B20" stroke="#191815" stroke-width="2.5"/></g></g>
+        <circle cx="150" cy="33" r="7" fill="#FFD045" stroke="#191815" stroke-width="2.5"/>
+      </svg>
+      <div class="pair">
+        <p><small>RAW</small><b id="lufsRaw">–</b><small>LUFS</small></p>
+        <p><small>MIXED</small><b id="lufsMixed">–</b><small>LUFS</small></p>
+      </div>
+      <dl><div><dd id="stRaw">–</dd><dt data-i18n="shortTerm"></dt><dd id="stMixed">–</dd></div><div><dd id="tpRaw">–</dd><dt><span data-i18n="peak"></span> dBTP</dt><dd id="tpMixed">–</dd></div><div><dd id="lraRaw">–</dd><dt><span data-i18n="range"></span> LU</dt><dd id="lraMixed">–</dd></div></dl>
+    </div>
+  </article>
+
+  <article class="card c-align">
+    <div class="card-in">
+      <header><h2 data-i18n="align"></h2><span class="tag red" id="inverted" hidden data-i18n="inverted"></span><button type="button" class="flip small" id="auto" aria-pressed="true"><span data-i18n="alignAuto"></span></button></header>
+      <p class="big"><b id="offset">0.0</b><small>ms</small></p>
+      <p class="say" id="alignSay"></p>
+      <canvas id="zoom" aria-hidden="true"></canvas>
+      <div class="nudge"><button type="button" id="minus" data-i18n-label="alignMinus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8.500h14v3H3z"/></svg></button><input type="range" id="nudge" min="-60" max="60" step="0.1" value="0" data-i18n-label="alignSlider"><button type="button" id="plus" data-i18n-label="alignPlus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8.500h5.500V3h3v5.500H17v3h-5.500V17h-3v-5.500H3z"/></svg></button></div>
+    </div>
+  </article>
+
+  <article class="card c-phone">
+    <div class="card-in">
+      <header><h2 data-i18n="phone"></h2><button type="button" class="flip" id="phone" role="switch" aria-checked="false" data-i18n-label="phoneLabel"><i></i><span></span></button></header>
+      <div class="dial"><svg viewBox="0 0 240 128" aria-hidden="true">
+        <path d="M14 118A106 106 0 0 1 226 118Z" fill="#F2EDE1" stroke="#191815" stroke-width="3"/>
+        <path d="M25 118A95 95 0 0 1 120 23V37A81 81 0 0 0 39 118Z" fill="#C32B20"/><path d="M120 23A95 95 0 0 1 162 33L156 46A81 81 0 0 0 120 37Z" fill="#FFD045"/><path d="M162 33A95 95 0 0 1 215 118H201A81 81 0 0 0 156 46Z" fill="#1D5A4B"/>
+        <g font-family="MR Poster" font-size="17" fill="#191815" text-anchor="middle"><text x="54" y="112">−1</text><text x="120" y="58">0</text><text x="187" y="112">+1</text></g>
+        <g id="needle"><path d="M118.200 118 119.400 32 120.600 32 121.800 118Z" fill="#191815" stroke="#191815" stroke-width="2"/></g><circle cx="120" cy="117" r="9" fill="#191815"/>
+      </svg><p><b id="corr">–</b><small data-i18n="correlation"></small></p></div>
+      <p class="say" id="phoneSay"></p>
+      <dl><div><dd id="dropRaw">–</dd><dt><span data-i18n="monoLoss"></span></dt><dd id="dropMixed">–</dd></div></dl>
+      <ul class="bands"><li><span data-i18n="bandLow"></span><i><b id="bandLow"></b></i></li><li><span data-i18n="bandMid"></span><i><b id="bandMid"></b></i></li><li><span data-i18n="bandHigh"></span><i><b id="bandHigh"></b></i></li></ul>
+      <button type="button" class="link" id="worst"></button>
+    </div>
+  </article>
+</section>
+
+<section class="out">
+  <article class="poster p-review" id="review">
+    <div class="poster-in">
+      <h2 data-i18n="reviewTitle"></h2>
+      <p class="sub" data-i18n="reviewSub"></p>
+      <div class="split">
+        <div class="mini" aria-hidden="true"><div class="mini-in"><i class="m-title"></i><div class="m-ab"><i></i><i></i></div><svg viewBox="0 0 200 60"><path id="miniWave" fill="#191815"/><g fill="#C32B20" stroke="#fffaf0" stroke-width="2"><path d="M52 2h16v14l-8 8-8-8z"/><path d="M128 2h16v14l-8 8-8-8z"/></g></svg><i class="m-l"></i><i class="m-l b"></i><i class="m-l"></i><i class="m-l c"></i><b class="m-ok">OK</b></div></div>
+        <div class="form">
+          <label><span data-i18n="songTitle"></span><input id="fTitle" maxlength="80" autocomplete="off"></label>
+          <div class="two"><label><span data-i18n="mixerName"></span><input id="fMixer" maxlength="60" autocomplete="off"></label><label class="ver"><span data-i18n="version"></span><input id="fVersion" maxlength="20" value="v1" autocomplete="off"></label></div>
+          <fieldset><legend data-i18n="quality"></legend><div class="seg" id="quality"><button type="button" data-v="mp3-128" data-i18n="qSmall"></button><button type="button" data-v="mp3-192" data-i18n="qStandard"></button><button type="button" data-v="wav" data-i18n="qLossless"></button></div></fieldset>
+          <p class="est"><b id="est"></b><span id="fits"></span></p>
+        </div>
+      </div>
+      <div class="acts"><button type="button" class="btn red" id="exportReview" data-i18n="exportReview"></button><label class="btn ghost"><input type="file" id="fileNotes" accept=".json,application/json"><span data-i18n="importNotes"></span></label></div>
+      <div class="bar-p" id="reviewProgress" hidden><i></i><span></span></div>
+      <p class="done" id="reviewDone" hidden></p>
+      <div class="notes" id="notes" hidden></div>
+    </div>
+  </article>
+
+  <article class="poster p-video" id="video">
+    <div class="poster-in">
+      <h2 data-i18n="videoTitle"></h2>
+      <p class="sub" data-i18n="videoSub"></p>
+      <div class="split">
+        <div class="screen" id="screen"><canvas id="clip"></canvas><video id="result" controls playsinline hidden></video><button type="button" class="btn ghost peek" id="peek"></button></div>
+        <div class="form">
+          <div class="f" role="group"><span class="lg" data-i18n="shape"></span><div class="seg" id="shape"><button type="button" data-v="tall" data-i18n="portrait"></button><button type="button" data-v="wide" data-i18n="landscape"></button></div></div>
+          <div class="f" role="group"><span class="lg" data-i18n="rhythm"></span><div class="seg" id="rhythm"><button type="button" data-v="2"></button><button type="button" data-v="4"></button><button type="button" data-v="8"></button><button type="button" data-v="custom" data-i18n="custom"></button></div>
+            <div class="cuts" id="cutsRow" hidden><input id="cuts" inputmode="decimal" value="4, 8, 10, 12" data-i18n-label="cutsLabel" data-i18n-ph="cutsLabel" autocomplete="off"><button type="button" class="btn ghost" id="addCut" data-i18n="addCut"></button></div></div>
+          <div class="f" role="group"><span class="lg" data-i18n="length"></span><div class="seg" id="length"><button type="button" data-v="15"></button><button type="button" data-v="30"></button><button type="button" data-v="60"></button></div></div>
+          <div class="f" role="group"><span class="lg" data-i18n="startAt"></span><div class="from"><b id="startAt">00:00</b><button type="button" class="btn ghost" id="useNow" data-i18n="useCurrent"></button></div></div>
+          <div class="f" role="group"><span class="lg" data-i18n="format"></span><div class="seg" id="format"><button type="button" data-v="mp4">MP4</button><button type="button" data-v="webm">WebM</button></div></div>
+          <label class="check"><input type="checkbox" id="credit" checked><i></i><span data-i18n="credit"></span></label>
+        </div>
+      </div>
+      <div class="acts"><button type="button" class="btn yellow" id="exportVideo" data-i18n="exportVideo"></button><button type="button" class="btn ghost" id="cancelVideo" data-i18n="cancel" hidden></button></div>
+      <div class="bar-p" id="videoProgress" hidden><i></i><span></span></div>
+      <p class="done" id="videoDone" hidden></p>
+    </div>
+  </article>
+</section>
+</main>
+
+<footer><p data-i18n="local"></p><p><a href="https://subaiyaya.github.io/scissorsound/" rel="noopener"><span data-i18n="madeBy"></span> · ScissorSound</a><a href="./licenses.txt" data-i18n="licenses"></a></p></footer>
+
+<div class="drop" id="drop" hidden><div class="d-raw"><b>RAW</b><span data-i18n="raw"></span></div><div class="d-mixed"><b>MIXED</b><span data-i18n="mixed"></span></div><p data-i18n="dropTitle"></p></div>
+<div class="toast" id="toast" role="alert" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

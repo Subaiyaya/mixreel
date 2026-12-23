@@ -1,0 +1,29 @@
+{
+  "name": "mixreel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Before/After mix comparison, offline client review pages and short videos. 100% in your browser.",
+  "author": "蘇白 (Subaiyaya)",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview --port 4179 --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node e2e/run.mjs"
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.8",
+    "wasm-media-encoders": "^0.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
