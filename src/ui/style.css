@@ -219,7 +219,7 @@ html:not([lang=en]) .est{display:grid;gap:3px;justify-items:start}
 .notes button:hover{background:var(--yellow)}
 
 footer{align-items:center;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 28px;padding:22px var(--pad) 28px;background:var(--ink);color:var(--card);font-weight:700}
-footer p{display:flex;gap:22px;align-items:center}footer a{display:inline-flex;align-items:center;min-height:40px}
+footer p{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center}footer a{display:inline-flex;align-items:center;min-height:40px;white-space:pre}
 
 .drop{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:1fr 1fr}
 .drop>div{display:grid;place-content:center;justify-items:center;font-weight:900;font-size:26px;transition:filter .1s;filter:brightness(.72)}

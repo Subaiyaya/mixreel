@@ -6,6 +6,8 @@
   "description": "Before/After mix comparison, offline client review pages and short videos. 100% in your browser.",
   "author": "蘇白 (Subaiyaya)",
   "license": "Apache-2.0",
+  "homepage": "https://subaiyaya.github.io/mixreel/",
+  "repository": { "type": "git", "url": "git+https://github.com/Subaiyaya/mixreel.git" },
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",

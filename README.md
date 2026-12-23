@@ -2,6 +2,7 @@
 
 <h1 align="center">MixReel</h1>
 <p align="center"><b>Hear what the mix did.</b><br>Before/after for mixing engineers. Free, open source, 100% in your browser.</p>
+<p align="center"><a href="https://subaiyaya.github.io/mixreel/"><b>▶ Open MixReel</b></a> · <a href="https://github.com/Subaiyaya/mixreel">GitHub</a> · <a href="https://subaiyaya.github.io/scissorsound/">ScissorSound</a></p>
 <p align="center"><a href="#english">English</a> · <a href="#繁體中文">繁體中文</a> · <a href="#日本語">日本語</a></p>
 
 <p align="center"><img src="docs/images/clip.webp" alt="A before/after clip made with MixReel" width="720"></p>
@@ -38,6 +39,7 @@ There is no server. The page's own security policy blocks requests to other site
 ### Run it yourself
 
 ```bash
+git clone https://github.com/Subaiyaya/mixreel.git && cd mixreel
 npm ci
 npm run dev      # http://localhost:5173
 npm test         # DSP, export and translation tests
