@@ -31,9 +31,9 @@ export function fileSlug(title: string): string {
 
 const HTML_LANG: Record<Lang, string> = { zh: 'zh-Hant-TW', en: 'en', ja: 'ja' };
 const OPEN_ELSEWHERE: Record<Lang, string> = {
-  zh: '這個預覽畫面不能執行程式。先聽下面兩軌，或用電腦、Android 的瀏覽器打開這個檔案，就能切換與留言。',
-  en: 'This previewer blocks scripts. Listen below, or open the file in a desktop or Android browser to switch and leave notes.',
-  ja: 'このプレビューではスクリプトが動きません。下の2曲を聴くか、PC・Androidのブラウザで開くと切り替えとコメントが使えます。',
+  zh: '這個預覽畫面不能執行程式（iPhone 的「檔案」預覽常會這樣）。先聽下面兩軌，或用電腦、Android 的瀏覽器打開這個檔案，就能切換與留言。',
+  en: 'This previewer blocks scripts (the iPhone Files preview often does). Listen below, or open the file in a desktop or Android browser to switch and leave notes.',
+  ja: 'このプレビューではスクリプトが動きません（iPhoneの「ファイル」でよく起こります）。下の2曲を聴くか、PC・Androidのブラウザで開くと切り替えとコメントが使えます。',
 };
 
 /**

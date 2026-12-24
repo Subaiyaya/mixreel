@@ -115,7 +115,7 @@ export function boot() {
   }
 
   async function loadFile(side: Side, file: File) {
-    if (/\.json$/i.test(file.name)) return loadNotes(file);
+    if (/\.(json|txt)$/i.test(file.name)) return loadNotes(file); // a text summary gets the "send the .json" message
     const gen = ++generation;
     stopPreview(); player.pause(); wantPlay = false;
     const other: Side = side === 'raw' ? 'mixed' : 'raw';
@@ -151,7 +151,7 @@ export function boot() {
   async function loadNotes(file: File) {
     const f = file.size < 5e6 ? parseNotes(await file.text()) : null;
     if (!f) return toast(t('errNotes'));
-    notes = f; refresh();
+    $('toast').hidden = true; notes = f; refresh();
     $('notes').scrollIntoView({ block: 'nearest' });
   }
 

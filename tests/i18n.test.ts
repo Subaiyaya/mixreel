@@ -28,3 +28,11 @@ it('every key used in the page and the code exists, and none is dead', () => {
 it('picks a sensible first language', () => {
   expect(detectLang(null, ['zh-TW'])).toBe('zh'); expect(detectLang(null, ['ja-JP', 'en'])).toBe('ja'); expect(detectLang(null, ['fr', 'de'])).toBe('en'); expect(detectLang('en', ['zh'])).toBe('en'); expect(detectLang('xx', ['ja'])).toBe('ja');
 });
+it('every language says that only the .json file loads back', () => {
+  for (const l of LANGS) {
+    expect(reviewDicts[l].step, l).toContain('JSON');
+    for (const s of [reviewDicts[l].saved, reviewDicts[l].send, dicts[l].tipJson, dicts[l].errNotes]) expect(s, l).toContain('.json');
+    for (const s of [dicts[l].tipJson, dicts[l].errNotes]) expect(s, l).toContain(reviewDicts[l].json); // names the button the client really sees
+    expect(reviewDicts[l].readOnly, l).toContain('MixReel'); expect(dicts[l].tipPhone, l).toContain('iPhone');
+  }
+});

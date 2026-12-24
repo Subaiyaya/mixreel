@@ -136,7 +136,7 @@ async function main() {
     const vote = (v: Exclude<Verdict, null>, label: string, cls: string) => el('button', { type: 'button', class: cls, 'aria-pressed': String(verdict === v), click: () => { verdict = verdict === v ? null : v; persist(); render(); } }, label);
     const who = el('input', { placeholder: d.name, 'aria-label': d.name, maxlength: '60', autocomplete: 'name' }); who.value = client;
     who.addEventListener('input', () => { client = who.value; persist(); });
-    const copyBtn: HTMLButtonElement = el('button', { type: 'button', class: 'btn', id: 'copy', click: () => void copy(copyBtn) }, d.copy);
+    const copyBtn: HTMLButtonElement = el('button', { type: 'button', class: 'btn line', id: 'copy', click: () => void copy(copyBtn) }, d.copy);
     hint = el('p', { class: 'hint', role: 'status' }, d.local);
 
     app.replaceChildren(
@@ -150,9 +150,10 @@ async function main() {
         el('div', { class: 'tags' }, ...[d.tagUp, d.tagDown, d.tagBright, d.tagSib, d.tagVerb, d.tagLove].map(tag)),
         notes.length ? el('ol', {}, ...notes.map(item)) : el('p', { class: 'none' }, d.empty))),
       el('div', { class: 'lift' }, el('section', { class: 'sheet end' }, el('div', { class: 'verdict' }, vote('approved', d.approve, 'ok'), vote('changes', d.changes, 'no')), who,
-        el('div', { class: 'acts' }, copyBtn,
-          el('button', { type: 'button', class: 'btn line', id: 'txt', click: () => save(`${slug}_notes.txt`, toText(file(), lang), 'text/plain;charset=utf-8') }, d.txt),
-          el('button', { type: 'button', class: 'btn line', id: 'json', click: () => save(`${slug}_notes.json`, JSON.stringify(file(), null, 2), 'application/json') }, d.json)), hint)),
+        el('div', { class: 'send' }, el('p', { class: 'step' }, d.step),
+          el('button', { type: 'button', class: 'btn', id: 'json', click: () => { save(`${slug}_notes.json`, JSON.stringify(file(), null, 2), 'application/json'); hint.textContent = d.saved; } }, d.json), hint),
+        el('div', { class: 'acts' }, el('p', { class: 'hint' }, d.readOnly), copyBtn,
+          el('button', { type: 'button', class: 'btn line', id: 'txt', click: () => save(`${slug}_notes.txt`, toText(file(), lang), 'text/plain;charset=utf-8') }, d.txt)))),
       el('div', { class: 'foot' }, el('span', {}, 'MixReel'), el('span', {}, 'Apache-2.0 · Subaiyaya')),
     );
     tick();

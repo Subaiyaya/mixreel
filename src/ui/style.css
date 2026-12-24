@@ -210,6 +210,7 @@ html:not([lang=en]) .est{display:grid;gap:3px;justify-items:start}
 .p-video .bar-p{background:#35322D}
 .bar-p i{position:absolute;inset:0;background:var(--red);transform-origin:0;transform:scaleX(0)}
 .bar-p span{position:absolute;inset:0;display:grid;place-content:center;font-weight:800;color:var(--card);text-shadow:0 1px 3px #000}
+.tips{margin:14px 0 0;padding-left:1.2em;font-weight:700;font-size:14px}.tips li+li{margin-top:4px}
 .done{margin-top:14px;font-weight:800;overflow-wrap:anywhere}
 .notes{margin-top:18px;background:var(--card);padding:16px 18px;clip-path:var(--torn-b)}
 .notes h3{margin:0 0 8px;font-size:17px;display:flex;gap:10px;flex-wrap:wrap}

@@ -1,6 +1,6 @@
 {
   "name": "mixreel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Before/After mix comparison, offline client review pages and short videos. 100% in your browser.",

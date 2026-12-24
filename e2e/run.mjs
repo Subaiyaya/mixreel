@@ -72,14 +72,23 @@ async function walk(size, video) {
   await q.screenshot({ path: join(out, `${size}-06-client.png`), fullPage: true });
   await c.ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await q.click('#copy'); await q.waitForTimeout(150); ok(size, 'copy button confirms', (await text(q, 'copy')) === '複製好了');
+  ok(size, 'copying says the text cannot be loaded', /只能閱讀/.test(await q.textContent('[role=status]')) && /\.json/.test(await q.textContent('[role=status]')));
   wait = q.waitForEvent('download'); await q.click('#txt'); const txt = join(out, `${size}-notes.txt`); await (await wait).saveAs(txt);
   wait = q.waitForEvent('download'); await q.click('#json'); const json = join(out, `${size}-notes.json`); await (await wait).saveAs(json);
+  ok(size, 'saving JSON says to send that file', /把這個 \.json 檔傳給混音師/.test(await q.textContent('[role=status]')));
+  const big = await q.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); return { json: r('json').width * r('json').height, copy: r('copy').width * r('copy').height, first: r('json').top < r('copy').top, red: getComputedStyle(document.getElementById('json')).backgroundColor, plain: getComputedStyle(document.getElementById('copy')).backgroundColor }; });
+  ok(size, 'JSON is the main button, above the text summary', big.first && big.json > big.copy && big.red !== big.plain, JSON.stringify(big));
   const notes = JSON.parse(readFileSync(json, 'utf8'));
   ok(size, 'notes exported with timecodes', notes.notes.length === 2 && notes.verdict === 'changes' && /00:07 副歌人聲可以再亮一點/.test(readFileSync(txt, 'utf8')), notes.notes.map((n) => n.time).join());
   await q.reload(); await q.waitForSelector('.pin'); ok(size, 'notes survive a reload', await q.locator('.pin').count() === 2);
   const g = await layout(q); ok(size, 'client page layout', g.overflow <= 0 && !g.cut.length, JSON.stringify(g));
+  for (const l of ['en', 'ja', 'zh']) {
+    await q.click(`[data-lang=${l}]`); await q.waitForTimeout(100); const gl = await layout(q);
+    ok(size, `client page ${l}: no overflow or clipped text`, gl.overflow <= 0 && !gl.cut.length, JSON.stringify(gl)); await q.locator('.end').screenshot({ path: join(out, `${size}-06-send-${l}.png`) });
+  }
   ok(size, 'client page: no errors, no network', !c.errors.length && !c.outside.length, c.errors.concat(c.outside).join(' | ')); await c.ctx.close();
-  await p.setInputFiles('#fileNotes', json); await p.waitForSelector('#pins button'); ok(size, 'engineer loads the notes back', await p.locator('#notes button').count() === 2);
+  await p.setInputFiles('#fileNotes', txt); await p.waitForSelector('#toast:not([hidden])'); ok(size, 'loading the text summary asks for the .json file', /存成 JSON/.test(await text(p, 'toast')) && !(await p.isVisible('#notes')));
+  await p.setInputFiles('#fileNotes', json); await p.waitForSelector('#pins button'); ok(size, 'engineer loads the notes back', await p.locator('#notes button').count() === 2 && !(await p.isVisible('#toast')));
   await p.locator('#review').screenshot({ path: join(out, `${size}-07-notes-back.png`) });
 
   // ---- video

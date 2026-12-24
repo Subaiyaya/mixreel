@@ -38,7 +38,7 @@ export const SILENCE = () => {
     return connect.call(this, to, ...rest);
   };
 };
-export const SIZES = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 844 } };
+export const SIZES = { desktop: { width: 1280, height: 800 }, mobile: { width: 375, height: 812 } };
 export async function open(b, size, url, o = {}) {
   const ctx = await b.newContext({ viewport: SIZES[size], deviceScaleFactor: size === 'mobile' ? 2 : 1, isMobile: size === 'mobile', hasTouch: size === 'mobile', locale: 'zh-TW', acceptDownloads: true, ...o });
   await ctx.addInitScript(SILENCE);

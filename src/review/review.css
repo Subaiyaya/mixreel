@@ -60,7 +60,8 @@ li .x{display:flex;gap:4px}li .x button{min-width:44px;min-height:40px;font-weig
 .verdict button{height:74px;font-weight:900;font-size:19px;border:4px solid var(--ink);border-radius:3px;transition:transform .16s cubic-bezier(.3,1.7,.5,1)}
 .verdict [aria-pressed=true]{transform:rotate(-2.5deg) scale(1.04);color:var(--card);background:var(--ink)}
 .verdict .ok[aria-pressed=true]{background:var(--red);border-color:var(--red);outline:3px solid var(--red);outline-offset:4px}
-.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .btn:first-child{flex:1 1 200px}
+.send{display:grid;gap:10px}.send .btn{min-height:58px;font-size:20px}.step{margin:0;font-weight:900;font-size:18px;line-height:1.35}
+.acts{display:flex;flex-wrap:wrap;gap:10px;border-top:2px solid var(--ink);padding-top:14px}.acts .hint{flex:1 1 100%;min-height:0}
 .hint{margin:0;font-weight:700;font-size:14px;color:#5F5B52;min-height:1.4em}
 .foot{margin-top:22px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .load{padding:40px;text-align:center;font-weight:900;font-size:22px}
